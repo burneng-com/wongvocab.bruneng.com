@@ -1,0 +1,42 @@
+---
+interface Props {
+  version: string;
+  date: string;
+  changes: string[];
+}
+---
+<div class="changelog-entry">
+  <div class="version">{version}</div>
+  <div class="date">{date}</div>
+  <ul>
+    {changes.map(change => <li>{change}</li>)}
+  </ul>
+</div>
+
+<style>
+.changelog-entry {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+.changelog-entry:last-child {
+  border-bottom: none;
+}
+.version {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #2563eb;
+}
+.date {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+}
+ul {
+  margin: 0.5rem 0 0 1.25rem;
+  padding: 0;
+}
+li {
+  margin-bottom: 0.25rem;
+}
+</style>

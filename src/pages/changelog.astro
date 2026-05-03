@@ -1,0 +1,90 @@
+---
+const changelog = [
+  {
+    version: 'v20260503.1',
+    date: '2026-05-03',
+    changes: [
+      'Initial release with vocabulary learning app',
+      'Flashcard mode for reviewing words',
+      'Quiz mode to test your knowledge',
+      'Typing mode for spelling practice',
+      'Word match game for memory building',
+      'Daily quests and streak tracking',
+      'Favorite words feature',
+      'Progress persistence with localStorage',
+      'Chinese and English language support'
+    ]
+  }
+];
+---
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新日誌 - Buzz Vocab</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: #f9fafb;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      color: #111827;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    .changelog-entry {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #eee;
+    }
+    .changelog-entry:last-child {
+      border-bottom: none;
+    }
+    .version {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #2563eb;
+    }
+    .date {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    ul {
+      margin: 0.5rem 0 0 1.25rem;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="back-link">← 返回首頁</a>
+  <h1>更新日誌</h1>
+  {changelog.map(entry => (
+    <div class="changelog-entry">
+      <div class="version">{entry.version}</div>
+      <div class="date">{entry.date}</div>
+      <ul>
+        {entry.changes.map(change => <li>{change}</li>)}
+      </ul>
+    </div>
+  ))}
+</body>
+</html>

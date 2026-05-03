@@ -144,6 +144,123 @@ const { initialMode = 'home' } = Astro.props;
         }
       };
 
+      const STORAGE_KEY = 'buzz-vocab-state';
+
+      const defaultVocabulary = [{"id":"1","word":"ephemeral","partOfSpeech":"adj.","zhMeaning":"短暫的，瞬息的","englishDefinition":"lasting for a very short time","exampleSentence":"Fame can be ephemeral in the modern world.","exampleTranslation":"在現代世界，名聲可能是短暫的。","difficulty":"hard","tags":["abstract","time"]},{"id":"2","word":"serendipity","partOfSpeech":"n.","zhMeaning":"意外發現美好事物的運氣","englishDefinition":"the occurrence of events by chance in a happy way","exampleSentence":"Meeting her was pure serendipity.","exampleTranslation":"遇見她完全是意外的好運。","difficulty":"medium","tags":["life","relationships"]},{"id":"3","word":"ubiquitous","partOfSpeech":"adj.","zhMeaning":"無所不在的，普遍存在的","englishDefinition":"present, appearing, or found everywhere","exampleSentence":"Smartphones have become ubiquitous in daily life.","exampleTranslation":"智慧手機在日常生活中變得無所不在。","difficulty":"medium","tags":["technology","modern"]},{"id":"4","word":"eloquent","partOfSpeech":"adj.","zhMeaning":"雄辯的，有說服力的","englishDefinition":"fluent or persuasive in speaking or writing","exampleSentence":"She gave an eloquent speech at the conference.","exampleTranslation":"她在會議上發表了一場雄辯的演說。","difficulty":"medium","tags":["communication","work"]},{"id":"5","word":"resilience","partOfSpeech":"n.","zhMeaning":"韌性，恢復力","englishDefinition":"the capacity to recover quickly from difficulties","exampleSentence":"The community showed remarkable resilience after the disaster.","exampleTranslation":"災後這個社區展現了非凡的韌性。","difficulty":"medium","tags":["emotion","life"]},{"id":"6","word":"pragmatic","partOfSpeech":"adj.","zhMeaning":"務實的，實際的","englishDefinition":"dealing with things sensibly and realistically","exampleSentence":"We need a pragmatic approach to solve this problem.","exampleTranslation":"我們需要一個務實的方法來解決這個問題。","difficulty":"medium","tags":["work","problem-solving"]},{"id":"7","word":"meticulous","partOfSpeech":"adj.","zhMeaning":"一絲不苟的，細緻的","englishDefinition":"showing great attention to detail; very careful and precise","exampleSentence":"He is meticulous about keeping his records organized.","exampleTranslation":"他對保持記錄整齊非常一絲不苟。","difficulty":"medium","tags":["work","personality"]},{"id":"8","word":"ambiguous","partOfSpeech":"adj.","zhMeaning":"模糊不清的，模棱兩可的","englishDefinition":"open to more than one interpretation; not clear","exampleSentence":"The contract language was ambiguous and caused disputes.","exampleTranslation":"合約語言模糊不清，引起了爭執。","difficulty":"medium","tags":["work","communication"]},{"id":"9","word":"procrastinate","partOfSpeech":"v.","zhMeaning":"拖延，耽擱","englishDefinition":"to delay or postpone action; put off","exampleSentence":"I tend to procrastinate when faced with difficult tasks.","exampleTranslation":"面對困難任務時，我往往會拖延。","difficulty":"easy","tags":["habits","study"]},{"id":"10","word":"perspective","partOfSpeech":"n.","zhMeaning":"觀點，角度","englishDefinition":"a particular way of viewing things; point of view","exampleSentence":"Try to see the issue from a different perspective.","exampleTranslation":"試著從不同的角度看待這個問題。","difficulty":"easy","tags":["thinking","life"]},{"id":"11","word":"autonomous","partOfSpeech":"adj.","zhMeaning":"自主的，獨立的","englishDefinition":"having the freedom to govern itself or control its own affairs","exampleSentence":"The company operates as an autonomous unit.","exampleTranslation":"這家公司作為一個自主的單位運營。","difficulty":"medium","tags":["work","organization"]},{"id":"12","word":"cultivate","partOfSpeech":"v.","zhMeaning":"培養，種植","englishDefinition":"to try to acquire or develop a quality or skill","exampleSentence":"You should cultivate a habit of reading every day.","exampleTranslation":"你應該培養每天閱讀的習慣。","difficulty":"easy","tags":["habits","study"]},{"id":"13","word":"overwhelm","partOfSpeech":"v.","zhMeaning":"壓倒，使不知所措","englishDefinition":"to have a strong emotional effect on; to be too much for","exampleSentence":"The amount of work overwhelmed me.","exampleTranslation":"大量的工作讓我不知所措。","difficulty":"easy","tags":["emotion","work"]},{"id":"14","word":"paradigm","partOfSpeech":"n.","zhMeaning":"範式，模範","englishDefinition":"a typical example or pattern of something; a model","exampleSentence":"This discovery represents a new paradigm in physics.","exampleTranslation":"這項發現代表了物理學的一個新範式。","difficulty":"hard","tags":["science","thinking"]},{"id":"15","word":"subtle","partOfSpeech":"adj.","zhMeaning":"微妙的，細微的","englishDefinition":"so delicate or vague as to be difficult to analyze","exampleSentence":"There were subtle differences between the two paintings.","exampleTranslation":"這兩幅畫之間有微妙的差異。","difficulty":"medium","tags":["art","observation"]},{"id":"16","word":"innovative","partOfSpeech":"adj.","zhMeaning":"創新的，革新的","englishDefinition":"featuring new methods; advanced and original","exampleSentence":"The company is known for its innovative products.","exampleTranslation":"這家公司以其創新產品而聞名。","difficulty":"easy","tags":["technology","work"]},{"id":"17","word":"empathy","partOfSpeech":"n.","zhMeaning":"同理心，換位思考","englishDefinition":"the ability to understand and share the feelings of another","exampleSentence":"A good leader needs to have empathy for their team members.","exampleTranslation":"好的領導者需要對團隊成員有同理心。","difficulty":"easy","tags":["emotion","relationships","work"]},{"id":"18","word":"strategic","partOfSpeech":"adj.","zhMeaning":"策略性的，戰略的","englishDefinition":"relating to the identification of long-term goals and objectives","exampleSentence":"We need to make strategic decisions for the future.","exampleTranslation":"我們需要為未來做出策略性的決定。","difficulty":"easy","tags":["work","planning"]},{"id":"19","word":"sustainable","partOfSpeech":"adj.","zhMeaning":"可持續的","englishDefinition":"able to be maintained at a certain rate or level","exampleSentence":"We need to find sustainable solutions for energy.","exampleTranslation":"我們需要找到可持續的能源解決方案。","difficulty":"easy","tags":["environment","modern"]},{"id":"20","word":"collaborate","partOfSpeech":"v.","zhMeaning":"合作，協作","englishDefinition":"to work jointly with others","exampleSentence":"Our team needs to collaborate more effectively.","exampleTranslation":"我們的團隊需要更有效地合作。","difficulty":"easy","tags":["work","relationships"]},{"id":"21","word":"metaphor","partOfSpeech":"n.","zhMeaning":"隱喻，比喻","englishDefinition":"a figure of speech comparing two things without using like","exampleSentence":"Life is a journey is a common metaphor.","exampleTranslation":"「人生是一段旅程」是一個常見的隱喻。","difficulty":"easy","tags":["language","study"]},{"id":"22","word":"intuition","partOfSpeech":"n.","zhMeaning":"直覺，第六感","englishDefinition":"the ability to understand something immediately without conscious reasoning","exampleSentence":"Sometimes you have to trust your intuition.","exampleTranslation":"有時你必須相信自己的直覺。","difficulty":"easy","tags":["thinking","emotion"]},{"id":"23","word":"hypothesis","partOfSpeech":"n.","zhMeaning":"假設，猜測","englishDefinition":"a proposed explanation based on limited evidence","exampleSentence":"We need to test our hypothesis with experiments.","exampleTranslation":"我們需要用實驗來檢驗我們的假設。","difficulty":"medium","tags":["science","study"]},{"id":"24","word":"analyze","partOfSpeech":"v.","zhMeaning":"分析","englishDefinition":"to examine something in detail to understand it better","exampleSentence":"We need to analyze the data carefully.","exampleTranslation":"我們需要仔細分析這些數據。","difficulty":"easy","tags":["work","study"]},{"id":"25","word":"significant","partOfSpeech":"adj.","zhMeaning":"重要的，顯著的","englishDefinition":"large enough to have an effect or be noticed","exampleSentence":"This is a significant discovery in medical science.","exampleTranslation":"這是醫學領域的一項重要發現。","difficulty":"easy","tags":["general","work"]},{"id":"26","word":"implement","partOfSpeech":"v.","zhMeaning":"實施，執行","englishDefinition":"to put a plan or decision into effect","exampleSentence":"We will implement the new policy next month.","exampleTranslation":"我們將在下個月實施新政策。","difficulty":"easy","tags":["work","planning"]},{"id":"27","word":"comprehensive","partOfSpeech":"adj.","zhMeaning":"全面的，綜合的","englishDefinition":"including all or nearly all elements or aspects","exampleSentence":"The report provides a comprehensive overview.","exampleTranslation":"這份報告提供了全面的概述。","difficulty":"medium","tags":["work","communication"]},{"id":"28","word":"allocate","partOfSpeech":"v.","zhMeaning":"分配，配給","englishDefinition":"to distribute resources or duties for a particular purpose","exampleSentence":"We need to allocate more budget to research.","exampleTranslation":"我們需要給研究分配更多預算。","difficulty":"medium","tags":["work","planning"]},{"id":"29","word":"flexible","partOfSpeech":"adj.","zhMeaning":"靈活的，彈性的","englishDefinition":"able to change or be changed to suit new conditions","exampleSentence":"We need a flexible approach to handle this situation.","exampleTranslation":"我們需要一個靈活的方法來處理這種情況。","difficulty":"easy","tags":["work","problem-solving"]},{"id":"30","word":"alternative","partOfSpeech":"n.","zhMeaning":"替代方案，替代物","englishDefinition":"one of two or more available possibilities","exampleSentence":"Is there an alternative solution to this problem?","exampleTranslation":"這個問題有替代解決方案嗎？","difficulty":"easy","tags":["problem-solving","general"]},{"id":"31","word":"acknowledge","partOfSpeech":"v.","zhMeaning":"承認，認可","englishDefinition":"to accept or admit the existence or truth of","exampleSentence":"I need to acknowledge my mistakes.","exampleTranslation":"我需要承認我的錯誤。","difficulty":"easy","tags":["relationships","emotion"]},{"id":"32","word":"negotiate","partOfSpeech":"v.","zhMeaning":"談判，協商","englishDefinition":"to try to reach an agreement through discussion","exampleSentence":"We need to negotiate a better deal with our supplier.","exampleTranslation":"我們需要和我們的供應商談判一個更好的交易。","difficulty":"easy","tags":["work","relationships"]},{"id":"33","word":"demonstrate","partOfSpeech":"v.","zhMeaning":"展示，演示","englishDefinition":"to show clearly; to prove by reasoning","exampleSentence":"The experiment will demonstrate the theory.","exampleTranslation":"實驗將展示這個理論。","difficulty":"easy","tags":["work","study"]},{"id":"34","word":"prioritize","partOfSpeech":"v.","zhMeaning":"優先處理，排優先順序","englishDefinition":"to determine the order of importance of items","exampleSentence":"You should prioritize your tasks for today.","exampleTranslation":"你應該優先處理今天的任務。","difficulty":"easy","tags":["work","habits"]},{"id":"35","word":"facilitate","partOfSpeech":"v.","zhMeaning":"促進，推動","englishDefinition":"to make an action or process easier","exampleSentence":"Good communication can facilitate team collaboration.","exampleTranslation":"良好的溝通可以促進團隊合作。","difficulty":"medium","tags":["work","communication"]},{"id":"36","word":"integrate","partOfSpeech":"v.","zhMeaning":"整合，結合","englishDefinition":"to combine one thing with another to form a whole","exampleSentence":"We need to integrate the new system with the old one.","exampleTranslation":"我們需要將新系統與舊系統整合。","difficulty":"medium","tags":["technology","work"]},{"id":"37","word":"validate","partOfSpeech":"v.","zhMeaning":"驗證，確認","englishDefinition":"to check or prove the accuracy or truth of something","exampleSentence":"We need to validate the data before analysis.","exampleTranslation":"我們需要在分析之前驗證數據。","difficulty":"medium","tags":["work","study"]},{"id":"38","word":"optimize","partOfSpeech":"v.","zhMeaning":"優化","englishDefinition":"to make the best or most effective use of a situation","exampleSentence":"We should optimize our workflow for better efficiency.","exampleTranslation":"我們應該優化工作流程以提高效率。","difficulty":"medium","tags":["work","technology"]},{"id":"39","word":"synthesize","partOfSpeech":"v.","zhMeaning":"綜合，合成","englishDefinition":"to combine elements into a coherent whole","exampleSentence":"Good writers can synthesize ideas from various sources.","exampleTranslation":"好的作家能夠綜合來自不同來源的觀點。","difficulty":"hard","tags":["study","thinking"]},{"id":"40","word":"leverage","partOfSpeech":"v.","zhMeaning":"利用，槓桿化","englishDefinition":"to use something to maximum advantage","exampleSentence":"We should leverage our strengths to compete.","exampleTranslation":"我們應該利用我們的優勢來競爭。","difficulty":"medium","tags":["work","strategy"]},{"id":"41","word":"crucial","partOfSpeech":"adj.","zhMeaning":"關鍵的，至關重要的","englishDefinition":"extremely important; decisive","exampleSentence":"Time management is crucial for success.","exampleTranslation":"時間管理對於成功至關重要。","difficulty":"easy","tags":["work","general"]},{"id":"42","word":"subsequent","partOfSpeech":"adj.","zhMeaning":"隨後的，後來的","englishDefinition":"occurring after something; following","exampleSentence":"The subsequent events proved us wrong.","exampleTranslation":"隨後的事件證明了我們是錯的。","difficulty":"medium","tags":["time","general"]},{"id":"43","word":"excessive","partOfSpeech":"adj.","zhMeaning":"過度的，過多的","englishDefinition":"more than is necessary or reasonable","exampleSentence":"Excessive drinking can harm your health.","exampleTranslation":"過度飲酒會損害你的健康。","difficulty":"easy","tags":["health","habits"]},{"id":"44","word":"precise","partOfSpeech":"adj.","zhMeaning":"精確的，準確的","englishDefinition":"marked by exactness and clarity of expression","exampleSentence":"Please give me precise instructions.","exampleTranslation":"請給我精確的指示。","difficulty":"easy","tags":["communication","work"]},{"id":"45","word":"insightful","partOfSpeech":"adj.","zhMeaning":"有洞察力的，深刻的","englishDefinition":"having or showing a deep understanding","exampleSentence":"The book offers insightful perspectives on human behavior.","exampleTranslation":"這本書提供了對人類行為的深刻觀點。","difficulty":"medium","tags":["thinking","study"]},{"id":"46","word":"ambitious","partOfSpeech":"adj.","zhMeaning":"有雄心的，野心勃勃的","englishDefinition":"having a strong desire to achieve success","exampleSentence":"She has an ambitious plan for her career.","exampleTranslation":"她對職業生涯有一個雄心勃勃的計劃。","difficulty":"easy","tags":["personality","work"]},{"id":"47","word":"concise","partOfSpeech":"adj.","zhMeaning":"簡潔的，簡短的","englishDefinition":"giving a lot of information clearly and in few words","exampleSentence":"Keep your report concise and to the point.","exampleTranslation":"保持你的報告簡潔且切中要點。","difficulty":"easy","tags":["communication","work"]},{"id":"48","word":"relevant","partOfSpeech":"adj.","zhMeaning":"相關的，有關聯的","englishDefinition":"closely connected to the topic being discussed","exampleSentence":"Please provide relevant examples to support your argument.","exampleTranslation":"請提供相關的例子來支持你的論點。","difficulty":"easy","tags":["communication","general"]},{"id":"49","word":"inherent","partOfSpeech":"adj.","zhMeaning":"固有的，內在的","englishDefinition":"existing in something as a permanent characteristic","exampleSentence":"There are inherent risks in any investment.","exampleTranslation":"任何投資都有固有風險。","difficulty":"hard","tags":["work","thinking"]},{"id":"50","word":"enhance","partOfSpeech":"v.","zhMeaning":"增強，提升","englishDefinition":"to improve the quality, value, or extent of something","exampleSentence":"We need to enhance our customer service.","exampleTranslation":"我們需要提升我們的客戶服務。","difficulty":"easy","tags":["work","general"]},{"id":"51","word":"explore","partOfSpeech":"v.","zhMeaning":"探索，探究","englishDefinition":"to investigate or examine something thoroughly","exampleSentence":"We should explore all possible options.","exampleTranslation":"我們應該探索所有可能的選項。","difficulty":"easy","tags":["study","thinking"]},{"id":"52","word":"generate","partOfSpeech":"v.","zhMeaning":"產生，生成","englishDefinition":"to produce or create something","exampleSentence":"The campaign generated a lot of interest.","exampleTranslation":"這次活動產生了很大的興趣。","difficulty":"easy","tags":["work","general"]},{"id":"53","word":"adapt","partOfSpeech":"v.","zhMeaning":"適應，調整","englishDefinition":"to make suitable for a new use or purpose","exampleSentence":"We need to adapt our strategy to changing market conditions.","exampleTranslation":"我們需要調整策略以適應變化的市場條件。","difficulty":"easy","tags":["work","problem-solving"]},{"id":"54","word":"interpret","partOfSpeech":"v.","zhMeaning":"解釋，翻譯","englishDefinition":"to explain the meaning of information or actions","exampleSentence":"The data can be interpreted in different ways.","exampleTranslation":"這些數據可以有不同的解釋。","difficulty":"easy","tags":["study","thinking"]},{"id":"55","word":"justify","partOfSpeech":"v.","zhMeaning":"證明正當，為...辯護","englishDefinition":"to show or prove to be right or reasonable","exampleSentence":"Can you justify your decision?","exampleTranslation":"你能證明你的決定是正當的嗎？","difficulty":"easy","tags":["communication","work"]}];
+
+      const defaultProgress = {};
+      defaultVocabulary.forEach(function(word) {
+        defaultProgress[word.id] = { id: word.id, status: 'new', correctCount: 0, incorrectCount: 0, lastReviewed: null, isFavorite: false };
+      });
+
+      const defaultStats = { totalLearned: 0, totalQuizzes: 0, correctAnswers: 0, currentStreak: 0, longestStreak: 0, lastActiveDate: null, achievements: [] };
+
+      const defaultDailyQuests = [
+        { id: 'q1', type: 'flashcard', description: 'Review 5 flashcards', target: 5, current: 0, completed: false },
+        { id: 'q2', type: 'quiz', description: 'Answer 5 quiz questions', target: 5, current: 0, completed: false },
+        { id: 'q3', type: 'typing', description: 'Complete 3 typing challenges', target: 3, current: 0, completed: false },
+        { id: 'q4', type: 'match', description: 'Play 1 word match game', target: 1, current: 0, completed: false },
+        { id: 'q5', type: 'favorite', description: 'Favorite 1 word', target: 1, current: 0, completed: false },
+      ];
+
+      const defaultState = {
+        vocabulary: defaultVocabulary,
+        progress: defaultProgress,
+        quizHistory: [],
+        dailyQuests: defaultDailyQuests,
+        stats: defaultStats,
+        settings: { theme: 'light', language: 'en', dailyGoal: 10 },
+      };
+
+      function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+
+      function loadState() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return defaultState;
+          const parsed = JSON.parse(stored);
+          return {
+            ...defaultState,
+            ...parsed,
+            vocabulary: parsed.vocabulary && parsed.vocabulary.length > 0 ? parsed.vocabulary : defaultVocabulary,
+            progress: parsed.progress || defaultProgress,
+            dailyQuests: parsed.dailyQuests && parsed.dailyQuests.length > 0 ? parsed.dailyQuests : defaultDailyQuests,
+            stats: parsed.stats || defaultStats,
+            settings: parsed.settings || defaultState.settings,
+          };
+        } catch (e) { return defaultState; }
+      }
+
+      function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function resetProgress() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      }
+
+      function updateWordProgress(state, wordId, updates) {
+        var newProgress = Object.assign({}, state.progress);
+        newProgress[wordId] = Object.assign({}, newProgress[wordId], updates);
+        return Object.assign({}, state, { progress: newProgress });
+      }
+
+      function addQuizResult(state, result) {
+        return Object.assign({}, state, {
+          quizHistory: state.quizHistory.slice(-99).concat([result]),
+          stats: Object.assign({}, state.stats, {
+            totalQuizzes: state.stats.totalQuizzes + 1,
+            correctAnswers: result.correct ? state.stats.correctAnswers + 1 : state.stats.correctAnswers,
+          }),
+        });
+      }
+
+      function updateDailyQuest(state, questId, current) {
+        var newQuests = state.dailyQuests.map(function(q) {
+          if (q.id !== questId) return q;
+          return Object.assign({}, q, { current: current, completed: current >= q.target });
+        });
+        var allCompleted = newQuests.every(function(q) { return q.completed; });
+        if (allCompleted && state.stats.lastActiveDate !== getTodayStr()) {
+          return Object.assign({}, state, {
+            dailyQuests: newQuests,
+            stats: Object.assign({}, state.stats, {
+              currentStreak: state.stats.currentStreak + 1,
+              longestStreak: Math.max(state.stats.longestStreak, state.stats.currentStreak + 1),
+              lastActiveDate: getTodayStr(),
+            }),
+          });
+        }
+        return Object.assign({}, state, { dailyQuests: newQuests });
+      }
+
+      function toggleFavorite(state, wordId) {
+        var newProgress = Object.assign({}, state.progress);
+        var current = newProgress[wordId] && newProgress[wordId].isFavorite;
+        newProgress[wordId] = Object.assign({}, newProgress[wordId], { isFavorite: !current });
+        var favQuest = state.dailyQuests.find(function(q) { return q.type === 'favorite'; });
+        if (favQuest && !current) {
+          return updateDailyQuest(Object.assign({}, state, { progress: newProgress }), favQuest.id, favQuest.current + 1);
+        }
+        return Object.assign({}, state, { progress: newProgress });
+      }
+
+      function updateTheme(state, theme) {
+        return Object.assign({}, state, { settings: Object.assign({}, state.settings, { theme: theme }) });
+      }
+
+      function updateLanguage(state, language) {
+        return Object.assign({}, state, { settings: Object.assign({}, state.settings, { language: language }) });
+      }
+
+      function checkAndResetDaily(state) {
+        var today = getTodayStr();
+        if (state.stats.lastActiveDate !== today) {
+          return Object.assign({}, state, { dailyQuests: defaultDailyQuests.map(function(q) { return Object.assign({}, q); }) });
+        }
+        return state;
+      }
+
       let state = null;
       let currentMode = 'home';
       let cardFlipped = false;
@@ -194,7 +311,7 @@ const { initialMode = 'home' } = Astro.props;
         const c = colors();
         const streakEmoji = state.stats.currentStreak > 0 ? '🔥' : '';
         const langLabel = getLang() === 'en' ? '中文' : 'English';
-        return '<header style="background:' + c.blue + ';color:white;padding:16px 20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:28px;">🐝</span><span style="font-size:20px;font-weight:700;">Buzz Vocab</span></div><div style="display:flex;align-items:center;gap:8px;">' + (streakEmoji ? '<span style="font-size:16px;">' + streakEmoji + state.stats.currentStreak + '</span>' : '') + '<button id="lang-toggle" style="background:none;border:1px solid rgba(255,255,255,0.3);color:white;font-size:12px;cursor:pointer;padding:4px 8px;border-radius:4px;">' + langLabel + '</button><button id="theme-toggle" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;padding:4px;">' + (isDark() ? '☀️' : '🌙') + '</button></div></header>';
+        return '<header style="background:' + c.blue + ';color:white;padding:16px 20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:28px;">🐝</span><span style="font-size:20px;font-weight:700;">Buzz Vocab</span></div><div style="display:flex;align-items:center;gap:8px;">' + (streakEmoji ? '<span style="font-size:16px;">' + streakEmoji + state.stats.currentStreak + '</span>' : '') + '<button id="lang-toggle" style="background:none;border:1px solid rgba(255,255,255,0.3);color:white;font-size:12px;cursor:pointer;padding:4px 8px;border-radius:4px;">' + langLabel + '</button><button id="changelog-btn" onclick="location.href='/changelog'" style="background:none;border:none;color:white;font-size:12px;cursor:pointer;padding:4px 8px;">更新日誌</button><button id="theme-toggle" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;padding:4px;">' + (isDark() ? '☀️' : '🌙') + '</button></div></header>';
       }
 
       function renderNav() {

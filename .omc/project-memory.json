@@ -120,15 +120,63 @@
   },
   "hotPaths": [
     {
+      "path": "src/pages/index.astro",
+      "accessCount": 9,
+      "lastAccessed": 1777805005274,
+      "type": "file"
+    },
+    {
       "path": "WORKLOG.md",
       "accessCount": 3,
       "lastAccessed": 1777801516023,
       "type": "file"
     },
     {
+      "path": "e2e/vocab.spec.cjs",
+      "accessCount": 3,
+      "lastAccessed": 1777804872927,
+      "type": "file"
+    },
+    {
+      "path": "src/pages/changelog.astro",
+      "accessCount": 3,
+      "lastAccessed": 1777805050907,
+      "type": "file"
+    },
+    {
       "path": "README.md",
       "accessCount": 2,
       "lastAccessed": 1777801530971,
+      "type": "file"
+    },
+    {
+      "path": "src/types.ts",
+      "accessCount": 2,
+      "lastAccessed": 1777804185692,
+      "type": "file"
+    },
+    {
+      "path": "src/components/ChangelogEntry.astro",
+      "accessCount": 2,
+      "lastAccessed": 1777805020207,
+      "type": "file"
+    },
+    {
+      "path": "src/utils/storage.ts",
+      "accessCount": 1,
+      "lastAccessed": 1777804176070,
+      "type": "file"
+    },
+    {
+      "path": "package.json",
+      "accessCount": 1,
+      "lastAccessed": 1777804176113,
+      "type": "file"
+    },
+    {
+      "path": "src/data/vocabulary.ts",
+      "accessCount": 1,
+      "lastAccessed": 1777804200916,
       "type": "file"
     }
   ],

@@ -60,3 +60,9 @@ export interface AppState {
 }
 
 export type LearningMode = 'home' | 'flashcard' | 'quiz' | 'typing' | 'match' | 'words' | 'stats';
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  changes: string[];
+}
