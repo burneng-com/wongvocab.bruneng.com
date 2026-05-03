@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"npm run build 2>&1\",\"description\":\"Build Astro project\"}",
-  "error": "Exit code 1\n\n> vocab-bruneng-com@0.0.1 build\n> astro build\n\n18:43:31 [vite] Re-optimizing dependencies because lockfile has changed\n18:43:31 [types] Generated 93ms\n18:43:31 [build] output: \"static\"\n18:43:31 [build] mode: \"static\"\n18:43:31 [build] directory: /Users/eugene/Dropbox/burneng-com/wongvocab-bruneng-com/dist/\n18:43:31 [build] Collecting build info...\n18:43:31 [build] ✓ Completed in 97ms.\n18:43:31 [build] Building static entrypoints...\n18:43:31 [vite] ✓ built in 467ms\n18:43:31 [vite] ✓ b...",
-  "timestamp": "2026-05-03T10:43:32.354Z",
+  "tool_input_preview": "{\"command\":\"gh push origin main 2>&1\",\"description\":\"Push to GitHub\"}",
+  "error": "Exit code 1\nunknown command \"push\" for \"gh\"\n\nDid you mean this?\n\tauth\n\nUsage:  gh <command> <subcommand> [flags]\n\nAvailable commands:\n  agent-task\n  alias\n  api\n  attestation\n  auth\n  browse\n  cache\n  co\n  codespace\n  completion\n  config\n  copilot\n  extension\n  gist\n  gpg-key\n  issue\n  label\n  licenses\n  org\n  pr\n  preview\n  project\n  release\n  repo\n  ruleset\n  run\n  search\n  secret\n  skill\n  ssh-key\n  status\n  variable\n  workflow",
+  "timestamp": "2026-05-03T10:45:52.683Z",
   "retry_count": 1
 }

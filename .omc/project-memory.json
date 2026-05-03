@@ -121,8 +121,8 @@
   "hotPaths": [
     {
       "path": "src/pages/index.astro",
-      "accessCount": 9,
-      "lastAccessed": 1777805005274,
+      "accessCount": 18,
+      "lastAccessed": 1777805303083,
       "type": "file"
     },
     {
