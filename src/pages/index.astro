@@ -1,0 +1,554 @@
+---
+import type { LearningMode } from '../types';
+import { loadState, saveState, updateWordProgress, addQuizResult, updateDailyQuest, toggleFavorite, updateTheme, updateLanguage, resetProgress, checkAndResetDaily } from '../utils/storage';
+import { defaultVocabulary } from '../data/vocabulary';
+
+const modes: { id: LearningMode; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home', icon: '🏠' },
+  { id: 'flashcard', label: 'Cards', icon: '🃏' },
+  { id: 'quiz', label: 'Quiz', icon: '❓' },
+  { id: 'typing', label: 'Type', icon: '⌨️' },
+  { id: 'match', label: 'Match', icon: '🔗' },
+  { id: 'words', label: 'Words', icon: '📚' },
+  { id: 'stats', label: 'Stats', icon: '📊' },
+];
+
+const { initialMode = 'home' } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buzz Vocab - Learn English Words</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="app" data-mode={initialMode}></div>
+
+    <script define:vars={{ modes }}>
+      const HoneyYellow = '#F5C842';
+      const DeepBlue = '#1E3A5F';
+      const LightBg = '#FFF9E6';
+      const DarkBg = '#1A1A2E';
+      const CardWhite = '#FFFFFF';
+      const CardDark = '#2D2D44';
+
+      const i18n = {
+        en: {
+          greetingMorning: 'Good morning',
+          greetingAfternoon: 'Good afternoon',
+          greetingEvening: 'Good evening',
+          greetingSuffix: ', Buzz!',
+          keepGrowing: 'Keep learning, keep growing!',
+          dailyQuests: 'Daily Quests',
+          wordsLearned: 'Words Learned',
+          quizAccuracy: 'Quiz Accuracy',
+          startLearning: 'Start Learning',
+          takeQuiz: 'Take a Quiz',
+          tapReveal: 'Tap to reveal',
+          knowIt: 'Know it',
+          stillLearning: 'Still learning',
+          save: 'Save',
+          saved: 'Saved',
+          prev: 'Prev',
+          next: 'Next',
+          whatDoesMean: 'What does this word mean?',
+          correct: 'Correct!',
+          theAnswerWas: 'The answer was:',
+          typeTheWord: 'Type the English word:',
+          hint: 'Hint: starts with',
+          letters: 'letters',
+          check: 'Check',
+          matched: 'Matched',
+          newGame: 'New Game',
+          questComplete: 'Quest Complete!',
+          noMatch: 'No match! Try again.',
+          searchWords: 'Search words...',
+          all: 'All',
+          addWord: 'Add Word',
+          words: 'words',
+          yourProgress: 'Your Progress',
+          currentStreak: 'Current Streak',
+          favorites: 'Favorites',
+          achievements: 'Achievements',
+          earnBadges: 'Complete daily quests to earn badges!',
+          resetProgress: 'Reset All Progress',
+          resetConfirm: 'Are you sure you want to reset all progress?',
+          addNewWord: 'Add New Word',
+          word: 'Word',
+          chineseMeaning: 'Chinese meaning',
+          englishDefinition: 'English definition',
+          exampleSentence: 'Example sentence',
+          cancel: 'Cancel',
+          questFlashcard: 'Cards',
+          questQuiz: 'Quiz',
+          questTyping: 'Type',
+          questMatch: 'Match',
+          questFavorite: 'Fav',
+          reset: 'Reset',
+        },
+        zh: {
+          greetingMorning: '早安',
+          greetingAfternoon: '午安',
+          greetingEvening: '晚安',
+          greetingSuffix: '，嗡嗡！',
+          keepGrowing: '持續學習，持續成長！',
+          dailyQuests: '每日任務',
+          wordsLearned: '已學單字',
+          quizAccuracy: '答題準確率',
+          startLearning: '開始學習',
+          takeQuiz: '做測驗',
+          tapReveal: '點擊揭示',
+          knowIt: '認識了',
+          stillLearning: '還要複習',
+          save: '收藏',
+          saved: '已收藏',
+          prev: '上一張',
+          next: '下一張',
+          whatDoesMean: '這個字的意思是？',
+          correct: '答對了！',
+          theAnswerWas: '正確答案是：',
+          typeTheWord: '輸入英文單字：',
+          hint: '提示：第一個字母是',
+          letters: '個字母',
+          check: '檢查',
+          matched: '已配對',
+          newGame: '新遊戲',
+          questComplete: '任務完成！',
+          noMatch: '配對失敗，再試一次',
+          searchWords: '搜尋單字...',
+          all: '全部',
+          addWord: '新增單字',
+          words: '個單字',
+          yourProgress: '你的進度',
+          currentStreak: '連續天數',
+          favorites: '收藏數',
+          achievements: '成就',
+          earnBadges: '完成每日任務來獲得徽章！',
+          resetProgress: '重置所有進度',
+          resetConfirm: '確定要重置所有進度嗎？',
+          addNewWord: '新增單字',
+          word: '單字',
+          chineseMeaning: '中文意思',
+          englishDefinition: '英文定義',
+          exampleSentence: '例句',
+          cancel: '取消',
+          questFlashcard: '卡片',
+          questQuiz: '測驗',
+          questTyping: '拼字',
+          questMatch: '配對',
+          questFavorite: '收藏',
+          reset: '重置',
+        }
+      };
+
+      let state = null;
+      let currentMode = 'home';
+      let cardFlipped = false;
+      let currentCardIndex = 0;
+      let quizOptions = [];
+      let correctAnswer = null;
+      let typingWord = null;
+      let typingStreak = 0;
+      let matchWords = [];
+      let matchedPairs = 0;
+      let selectedWord = null;
+      let searchQuery = '';
+      let selectedTag = '';
+
+      function getLang() { return state?.settings?.language || 'en'; }
+      function t(key) { return i18n[getLang()][key] || i18n['en'][key] || key; }
+      function getTheme() { return state?.settings?.theme || 'light'; }
+      function isDark() { return getTheme() === 'dark'; }
+
+      function colors() {
+        const bg = isDark() ? DarkBg : LightBg;
+        const card = isDark() ? CardDark : CardWhite;
+        const text = isDark() ? '#FFFFFF' : '#1E3A5F';
+        const textMuted = isDark() ? '#A0A0B0' : '#666680';
+        return { bg, card, text, textMuted, honey: HoneyYellow, blue: DeepBlue };
+      }
+
+      function init() {
+        if (typeof window === 'undefined') return;
+        state = loadState();
+        state = checkAndResetDaily(state);
+        const savedMode = document.getElementById('app')?.dataset.mode || 'home';
+        currentMode = modes.find(m => m.id === savedMode)?.id || 'home';
+        render();
+      }
+
+      function save() { saveState(state); }
+
+      function render() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        const c = colors();
+        app.innerHTML = '<div style="min-height:100vh;background:' + c.bg + ';color:' + c.text + ';font-family:system-ui,-apple-system,sans-serif;padding-bottom:80px;">' + renderHeader() + renderContent() + renderNav() + '</div>';
+        attachEvents();
+      }
+
+      function renderHeader() {
+        const c = colors();
+        const streakEmoji = state.stats.currentStreak > 0 ? '🔥' : '';
+        const langLabel = getLang() === 'en' ? '中文' : 'English';
+        return '<header style="background:' + c.blue + ';color:white;padding:16px 20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:28px;">🐝</span><span style="font-size:20px;font-weight:700;">Buzz Vocab</span></div><div style="display:flex;align-items:center;gap:8px;">' + (streakEmoji ? '<span style="font-size:16px;">' + streakEmoji + state.stats.currentStreak + '</span>' : '') + '<button id="lang-toggle" style="background:none;border:1px solid rgba(255,255,255,0.3);color:white;font-size:12px;cursor:pointer;padding:4px 8px;border-radius:4px;">' + langLabel + '</button><button id="theme-toggle" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;padding:4px;">' + (isDark() ? '☀️' : '🌙') + '</button></div></header>';
+      }
+
+      function renderNav() {
+        const c = colors();
+        const labels = getLang() === 'en' ? ['Home','Cards','Quiz','Type','Match','Words','Stats'] : ['首頁','卡片','測驗','拼字','配對','單字','統計'];
+        let html = '<nav style="position:fixed;bottom:0;left:0;right:0;background:' + c.card + ';border-top:1px solid ' + c.textMuted + '20;display:flex;justify-content:space-around;padding:8px 0;box-shadow:0 -2px 10px rgba(0,0,0,0.1);">';
+        modes.forEach(function(m, i) {
+          html += '<button class="nav-btn" data-mode="' + m.id + '" style="background:none;border:none;padding:8px 12px;cursor:pointer;color:' + (currentMode === m.id ? c.blue : c.textMuted) + ';display:flex;flex-direction:column;align-items:center;gap:2px;opacity:' + (currentMode === m.id ? 1 : 0.7) + ';"><span style="font-size:22px;">' + m.icon + '</span><span style="font-size:10px;">' + labels[i] + '</span></button>';
+        });
+        return html + '</nav>';
+      }
+
+      function renderContent() {
+        switch (currentMode) {
+          case 'home': return renderHome();
+          case 'flashcard': return renderFlashcard();
+          case 'quiz': return renderQuiz();
+          case 'typing': return renderTyping();
+          case 'match': return renderMatch();
+          case 'words': return renderWords();
+          case 'stats': return renderStats();
+          default: return renderHome();
+        }
+      }
+
+      function renderHome() {
+        const c = colors();
+        const greeting = getGreeting();
+        const completedQuests = state.dailyQuests.filter(function(q) { return q.completed; }).length;
+        const totalQuests = state.dailyQuests.length;
+        const progressPct = Math.round((completedQuests / totalQuests) * 100);
+
+        var html = '<div style="padding:20px;"><h2 style="font-size:24px;font-weight:700;margin:0 0 4px;">' + greeting + t('greetingSuffix') + ' 🐝</h2><p style="color:' + c.textMuted + ';margin:0 0 24px;">' + t('keepGrowing') + '</p>';
+        html += '<div style="background:' + c.card + ';border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-weight:600;">' + t('dailyQuests') + '</span><span style="color:' + c.honey + ';font-weight:700;">' + completedQuests + '/' + totalQuests + '</span></div>';
+        html += '<div style="background:#E8E8E8;border-radius:8px;height:8px;overflow:hidden;"><div style="background:' + c.honey + ';height:100%;width:' + progressPct + '%;transition:width 0.3s;"></div></div>';
+        html += '<div style="margin-top:16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">';
+        state.dailyQuests.forEach(function(q) {
+          html += '<div style="text-align:center;opacity:' + (q.completed ? 1 : 0.4) + ';"><div style="width:32px;height:32px;border-radius:50%;background:' + (q.completed ? c.honey : '#DDD') + ';display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:16px;">' + (q.completed ? '✓' : questIcon(q.type)) + '</div><span style="font-size:9px;color:' + c.textMuted + ';">' + questLabel(q.type) + '</span></div>';
+        });
+        html += '</div></div>';
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;">';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:32px;margin-bottom:4px;">📚</div><div style="font-size:24px;font-weight:700;">' + state.stats.totalLearned + '</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('wordsLearned') + '</div></div>';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:32px;margin-bottom:4px;">🎯</div><div style="font-size:24px;font-weight:700;">' + (state.stats.totalQuizzes > 0 ? Math.round((state.stats.correctAnswers / state.stats.totalQuizzes) * 100) : 0) + '%</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('quizAccuracy') + '</div></div>';
+        html += '</div>';
+        html += '<button class="action-btn" data-mode="flashcard" style="width:100%;background:' + c.blue + ';color:white;border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:12px;">🃏 ' + t('startLearning') + '</button>';
+        html += '<button class="action-btn" data-mode="quiz" style="width:100%;background:' + c.honey + ';color:' + c.blue + ';border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;">❓ ' + t('takeQuiz') + '</button>';
+        return html + '</div>';
+      }
+
+      function getGreeting() { var h = new Date().getHours(); if (h < 12) return t('greetingMorning'); if (h < 18) return t('greetingAfternoon'); return t('greetingEvening'); }
+
+      function questIcon(type) { return { flashcard: '🃏', quiz: '❓', typing: '⌨️', match: '🔗', favorite: '❤️' }[type] || '📌'; }
+      function questLabel(type) { return t('quest' + type.charAt(0).toUpperCase() + type.slice(1)) || t('quest' + type.charAt(0).toUpperCase() + type.slice(1)); }
+
+      function renderFlashcard() {
+        const c = colors();
+        const words = state.vocabulary;
+        const word = words[currentCardIndex] || words[0];
+        const prog = state.progress[word.id] || { status: 'new', isFavorite: false };
+
+        var html = '<div style="padding:20px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;"><span style="font-size:14px;color:' + c.textMuted + ';">' + (currentCardIndex + 1) + ' / ' + words.length + '</span><button id="reset-cards" style="background:none;border:none;color:' + c.textMuted + ';cursor:pointer;font-size:12px;">' + t('reset') + '</button></div>';
+        html += '<div id="flashcard" style="background:' + c.card + ';border-radius:20px;padding:32px;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.1);">';
+        if (cardFlipped) {
+          html += '<div style="text-align:center;"><div style="font-size:14px;color:' + c.honey + ';margin-bottom:8px;">' + word.partOfSpeech + '</div><div style="font-size:36px;font-weight:700;margin-bottom:16px;color:' + c.blue + ';">' + word.word + '</div><div style="font-size:20px;margin-bottom:16px;">' + word.zhMeaning + '</div><div style="font-size:14px;color:' + c.textMuted + ';margin-bottom:8px;">' + word.englishDefinition + '</div><div style="font-size:14px;color:' + c.textMuted + ';font-style:italic;">"' + word.exampleSentence + '"</div><div style="font-size:12px;color:' + c.textMuted + ';margin-top:8px;">' + word.exampleTranslation + '</div></div>';
+        } else {
+          html += '<div style="text-align:center;"><div style="font-size:48px;margin-bottom:16px;">' + word.word.charAt(0) + '</div><div style="font-size:18px;color:' + c.textMuted + ';">' + t('tapReveal') + '</div></div>';
+        }
+        html += '</div>';
+        html += '<div style="display:flex;gap:12px;margin-top:24px;">';
+        html += '<button onclick="knowWord()" style="flex:1;background:#4CAF50;color:white;border:none;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;font-size:14px;">✓ ' + t('knowIt') + '</button>';
+        html += '<button onclick="stillLearning()" style="flex:1;background:#FF9800;color:white;border:none;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;font-size:14px;">📖 ' + t('stillLearning') + '</button>';
+        html += '<button onclick="toggleCardFav()" style="flex:1;background:' + (prog.isFavorite ? '#E91E63' : '#9C27B0') + ';color:white;border:none;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;font-size:14px;">' + (prog.isFavorite ? '❤️ ' + t('saved') : '🤍 ' + t('save')) + '</button>';
+        html += '</div>';
+        html += '<div style="display:flex;justify-content:center;gap:8px;margin-top:16px;">';
+        html += '<button onclick="prevCard()" style="background:' + c.card + ';border:1px solid ' + c.blue + '40;color:' + c.blue + ';border-radius:8px;padding:10px 20px;cursor:pointer;">← ' + t('prev') + '</button>';
+        html += '<button onclick="nextCard()" style="background:' + c.card + ';border:1px solid ' + c.blue + '40;color:' + c.blue + ';border-radius:8px;padding:10px 20px;cursor:pointer;">' + t('next') + ' →</button>';
+        return html + '</div></div>';
+      }
+
+      function flipCard() { cardFlipped = !cardFlipped; render(); }
+      function toggleCardFav() {
+        var word = state.vocabulary[currentCardIndex];
+        state = toggleFavorite(state, word.id);
+        var favQuest = state.dailyQuests.find(function(q) { return q.type === 'favorite'; });
+        if (favQuest && !state.progress[word.id].isFavorite) { state = updateDailyQuest(state, favQuest.id, favQuest.current + 1); }
+        save();
+        render();
+      }
+      function knowWord() {
+        var word = state.vocabulary[currentCardIndex];
+        state = updateWordProgress(state, word.id, { status: 'mastered' });
+        var quest = state.dailyQuests.find(function(q) { return q.type === 'flashcard'; });
+        if (quest) state = updateDailyQuest(state, quest.id, quest.current + 1);
+        if (word.id === state.vocabulary[state.vocabulary.length - 1].id) { state = { ...state, stats: { ...state.stats, totalLearned: state.stats.totalLearned + 1 } }; }
+        save();
+        nextCard();
+      }
+      function stillLearning() { var word = state.vocabulary[currentCardIndex]; state = updateWordProgress(state, word.id, { status: 'learning' }); save(); nextCard(); }
+      function prevCard() { currentCardIndex = Math.max(0, currentCardIndex - 1); cardFlipped = false; render(); }
+      function nextCard() { currentCardIndex = Math.min(state.vocabulary.length - 1, currentCardIndex + 1); cardFlipped = false; render(); }
+
+      function renderQuiz() {
+        const c = colors();
+        var quest = state.dailyQuests.find(function(q) { return q.type === 'quiz'; });
+        var currentWord = state.vocabulary[Math.floor(Math.random() * state.vocabulary.length)];
+        var wrongOptions = state.vocabulary.filter(function(w) { return w.id !== currentWord.id; }).sort(function() { return 0.5 - Math.random(); }).slice(0, 3);
+        quizOptions = [...wrongOptions, currentWord].sort(function() { return 0.5 - Math.random(); });
+        correctAnswer = currentWord;
+
+        var html = '<div style="padding:20px;"><div style="text-align:center;margin-bottom:24px;"><span style="font-size:14px;color:' + c.textMuted + ';">' + t('quizAccuracy') + ': ' + (quest?.current || 0) + '/' + (quest?.target || 5) + '</span></div>';
+        html += '<div style="background:' + c.card + ';border-radius:20px;padding:28px;text-align:center;margin-bottom:24px;box-shadow:0 4px 16px rgba(0,0,0,0.08);"><div style="font-size:14px;color:' + c.textMuted + ';margin-bottom:8px;">' + t('whatDoesMean') + '</div><div style="font-size:32px;font-weight:700;color:' + c.blue + ';margin-bottom:8px;">' + currentWord.word + '</div><div style="font-size:14px;color:' + c.textMuted + ';">' + currentWord.partOfSpeech + '</div></div>';
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">';
+        quizOptions.forEach(function(opt, i) {
+          html += '<button class="quiz-option" data-index="' + i + '" style="background:' + c.card + ';border:2px solid ' + c.blue + '20;border-radius:12px;padding:16px;font-size:16px;cursor:pointer;text-align:left;min-height:60px;">' + opt.zhMeaning + '</button>';
+        });
+        html += '</div><div id="quiz-feedback" style="display:none;margin-top:20px;padding:16px;border-radius:12px;text-align:center;"></div></div>';
+        return html;
+      }
+
+      function renderTyping() {
+        const c = colors();
+        var quest = state.dailyQuests.find(function(q) { return q.type === 'typing'; });
+        if (!typingWord) typingWord = state.vocabulary[Math.floor(Math.random() * state.vocabulary.length)];
+
+        var html = '<div style="padding:20px;"><div style="text-align:center;margin-bottom:16px;"><span style="font-size:14px;color:' + c.textMuted + ';">Streak: 🔥' + typingStreak + '</span><span style="margin-left:16px;font-size:14px;color:' + c.textMuted + ';">' + t('questTyping') + ': ' + (quest?.current || 0) + '/' + (quest?.target || 3) + '</span></div>';
+        html += '<div style="background:' + c.card + ';border-radius:20px;padding:32px;text-align:center;margin-bottom:24px;box-shadow:0 4px 16px rgba(0,0,0,0.08);"><div style="font-size:14px;color:' + c.textMuted + ';margin-bottom:16px;">' + t('typeTheWord') + '</div><div style="font-size:24px;font-weight:600;color:' + c.blue + ';margin-bottom:8px;">' + typingWord.zhMeaning + '</div><div style="font-size:12px;color:' + c.textMuted + ';margin-bottom:24px;">' + t('hint') + ' "' + typingWord.word.charAt(0) + '", ' + typingWord.word.length + ' ' + t('letters') + '</div>';
+        html += '<input id="typing-input" type="text" style="width:100%;max-width:300px;padding:14px;border:2px solid ' + c.blue + '40;border-radius:12px;font-size:18px;text-align:center;outline:none;" placeholder="' + t('typeTheWord') + '" />';
+        html += '<div style="margin-top:16px;"><button onclick="checkTyping()" style="background:' + c.blue + ';color:white;border:none;border-radius:12px;padding:12px 32px;font-size:16px;font-weight:600;cursor:pointer;">' + t('check') + '</button></div></div>';
+        html += '<div id="typing-feedback" style="display:none;padding:16px;border-radius:12px;text-align:center;"></div></div>';
+        return html;
+      }
+
+      function checkTyping() {
+        var input = document.getElementById('typing-input');
+        if (!input) return;
+        var userAnswer = input.value.trim().toLowerCase();
+        var correct = userAnswer === typingWord.word.toLowerCase();
+        var feedback = document.getElementById('typing-feedback');
+        if (feedback) {
+          if (correct) {
+            typingStreak++;
+            var quest = state.dailyQuests.find(function(q) { return q.type === 'typing'; });
+            if (quest) state = updateDailyQuest(state, quest.id, quest.current + 1);
+            feedback.style.cssText = 'display:block;background:#4CAF50;color:white;border-radius:12px;';
+            feedback.innerHTML = '<span style="font-size:24px;">🎉</span><br>' + t('correct') + ' Streak: ' + typingStreak;
+            save();
+            setTimeout(function() { typingWord = null; render(); }, 1200);
+          } else {
+            typingStreak = 0;
+            feedback.style.cssText = 'display:block;background:#F44336;color:white;border-radius:12px;';
+            feedback.innerHTML = '<span style="font-size:24px;">❌</span><br>' + t('theAnswerWas') + ' <strong>' + typingWord.word + '</strong>';
+            setTimeout(function() { typingWord = state.vocabulary[Math.floor(Math.random() * state.vocabulary.length)]; render(); }, 1500);
+          }
+        }
+      }
+
+      function renderMatch() {
+        const c = colors();
+        if (matchWords.length === 0) {
+          var shuffled = [...state.vocabulary].sort(function() { return 0.5 - Math.random(); }).slice(0, 6);
+          matchWords = shuffled.map(function(w) { return { ...w, matched: false }; });
+          matchedPairs = 0;
+          selectedWord = null;
+        }
+        var quest = state.dailyQuests.find(function(q) { return q.type === 'match'; });
+
+        var html = '<div style="padding:20px;"><div style="text-align:center;margin-bottom:20px;"><span style="font-size:16px;color:' + c.textMuted + ';">' + t('matched') + ': ' + matchedPairs + '/6</span>' + (quest?.completed ? '<span style="margin-left:12px;color:#4CAF50;font-weight:600;">✓ ' + t('questComplete') + '</span>' : '') + '</div>';
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"><div>';
+        matchWords.filter(function(w) { return !w.matched; }).forEach(function(w) {
+          html += '<button class="match-btn" data-side="en" data-id="' + w.id + '" style="width:100%;background:' + (selectedWord?.id === w.id && selectedWord?.side === 'en' ? c.honey : c.card) + ';border:2px solid ' + c.blue + '30;border-radius:12px;padding:16px;margin-bottom:8px;cursor:pointer;font-size:14px;font-weight:600;color:' + c.blue + ';box-shadow:0 2px 8px rgba(0,0,0,0.06);">' + w.word + '</button>';
+        });
+        html += '</div><div>';
+        matchWords.filter(function(w) { return !w.matched; }).forEach(function(w) {
+          html += '<button class="match-btn" data-side="zh" data-id="' + w.id + '" style="width:100%;background:' + (selectedWord?.id === w.id && selectedWord?.side === 'zh' ? c.honey : c.card) + ';border:2px solid ' + c.blue + '30;border-radius:12px;padding:16px;margin-bottom:8px;cursor:pointer;font-size:14px;color:' + c.text + ';box-shadow:0 2px 8px rgba(0,0,0,0.06);">' + w.zhMeaning + '</button>';
+        });
+        html += '</div></div><div id="match-feedback" style="display:none;margin-top:16px;padding:12px;border-radius:12px;text-align:center;"></div>';
+        html += '<button onclick="startMatch()" style="margin-top:20px;width:100%;background:' + c.blue + ';color:white;border:none;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;">🔄 ' + t('newGame') + '</button></div>';
+        return html;
+      }
+
+      function startMatch() { matchWords = []; render(); }
+      function handleMatch(side, id) {
+        if (!selectedWord) {
+          selectedWord = { id, side };
+          render();
+        } else {
+          if (selectedWord.side === side || selectedWord.id === id) { selectedWord = null; render(); return; }
+          var enWord = side === 'en' ? matchWords.find(function(w) { return w.id === id; }) : matchWords.find(function(w) { return w.id === selectedWord.id; });
+          var zhWord = side === 'zh' ? matchWords.find(function(w) { return w.id === id; }) : matchWords.find(function(w) { return w.id === selectedWord.id; });
+          if (enWord && zhWord && enWord.id === zhWord.id) {
+            matchWords = matchWords.map(function(w) { return w.id === id ? { ...w, matched: true } : w; });
+            matchedPairs++;
+            selectedWord = null;
+            var quest = state.dailyQuests.find(function(q) { return q.type === 'match'; });
+            if (quest && matchedPairs >= 6) { state = updateDailyQuest(state, quest.id, quest.current + 1); save(); }
+            render();
+          } else {
+            var feedback = document.getElementById('match-feedback');
+            if (feedback) {
+              feedback.style.cssText = 'display:block;background:#F44336;color:white;border-radius:12px;padding:12px;';
+              feedback.innerHTML = '❌ ' + t('noMatch');
+              setTimeout(function() { feedback.style.display = 'none'; selectedWord = null; render(); }, 800);
+            }
+          }
+        }
+      }
+
+      function renderWords() {
+        const c = colors();
+        var allTags = [...new Set(state.vocabulary.flatMap(function(w) { return w.tags; }))];
+        var filtered = state.vocabulary.filter(function(w) {
+          var matchQuery = w.word.toLowerCase().includes(searchQuery.toLowerCase()) || w.zhMeaning.includes(searchQuery);
+          var matchTag = !selectedTag || w.tags.includes(selectedTag);
+          return matchQuery && matchTag;
+        });
+
+        var html = '<div style="padding:20px;"><div style="margin-bottom:16px;"><input id="word-search" type="text" value="' + searchQuery + '" placeholder="' + t('searchWords') + '" style="width:100%;padding:12px;border:1px solid ' + c.blue + '30;border-radius:12px;font-size:16px;box-sizing:border-box;" /></div>';
+        html += '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;">';
+        html += '<button onclick="filterTag(\'\')" style="flex-shrink:0;padding:8px 16px;border-radius:20px;border:none;background:' + (!selectedTag ? c.blue : c.card) + ';color:' + (!selectedTag ? 'white' : c.text) + ';cursor:pointer;font-size:14px;">' + t('all') + '</button>';
+        allTags.forEach(function(tag) {
+          html += '<button onclick="filterTag(\'' + tag + '\')" style="flex-shrink:0;padding:8px 16px;border-radius:20px;border:none;background:' + (selectedTag === tag ? c.blue : c.card) + ';color:' + (selectedTag === tag ? 'white' : c.text) + ';cursor:pointer;font-size:14px;">' + tag + '</button>';
+        });
+        html += '</div>';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="color:' + c.textMuted + ';font-size:14px;">' + filtered.length + ' ' + t('words') + '</span><button onclick="showAddWord()" style="background:' + c.honey + ';border:none;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;color:' + c.blue + ';cursor:pointer;">+ ' + t('addWord') + '</button></div>';
+        html += '<div style="display:grid;gap:12px;">';
+        filtered.slice(0, 20).forEach(function(w) {
+          html += '<div style="background:' + c.card + ';border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="display:flex;justify-content:space-between;align-items:start;"><div><span style="font-size:18px;font-weight:700;color:' + c.blue + ';">' + w.word + '</span><span style="font-size:12px;color:' + c.textMuted + ';margin-left:8px;">' + w.partOfSpeech + '</span><div style="font-size:14px;color:' + c.text + ';margin-top:4px;">' + w.zhMeaning + '</div><div style="font-size:12px;color:' + c.textMuted + ';margin-top:4px;">' + w.tags.join(', ') + '</div></div><button onclick="toggleWordFav(\'' + w.id + '\')" style="background:none;border:none;font-size:20px;cursor:pointer;">' + (state.progress[w.id]?.isFavorite ? '❤️' : '🤍') + '</button></div></div>';
+        });
+        return html + '</div></div>';
+      }
+
+      function filterTag(tag) { selectedTag = tag; render(); }
+      function toggleWordFav(id) { state = toggleFavorite(state, id); save(); render(); }
+
+      function showAddWord() {
+        const c = colors();
+        var modal = document.createElement('div');
+        modal.id = 'add-modal';
+        modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:200;';
+        modal.innerHTML = '<div style="background:' + c.card + ';border-radius:16px;padding:24px;width:90%;max-width:400px;"><h3 style="margin:0 0 16px;color:' + c.text + ';">' + t('addNewWord') + '</h3><input id="new-word" type="text" placeholder="' + t('word') + '" style="width:100%;padding:10px;border:1px solid ' + c.blue + '30;border-radius:8px;margin-bottom:8px;font-size:16px;box-sizing:border-box;" /><input id="new-zh" type="text" placeholder="' + t('chineseMeaning') + '" style="width:100%;padding:10px;border:1px solid ' + c.blue + '30;border-radius:8px;margin-bottom:8px;font-size:16px;box-sizing:border-box;" /><input id="new-en" type="text" placeholder="' + t('englishDefinition') + '" style="width:100%;padding:10px;border:1px solid ' + c.blue + '30;border-radius:8px;margin-bottom:8px;font-size:16px;box-sizing:border-box;" /><input id="new-sentence" type="text" placeholder="' + t('exampleSentence') + '" style="width:100%;padding:10px;border:1px solid ' + c.blue + '30;border-radius:8px;margin-bottom:16px;font-size:16px;box-sizing:border-box;" /><div style="display:flex;gap:8px;"><button onclick="addNewWord()" style="flex:1;background:' + c.blue + ';color:white;border:none;border-radius:8px;padding:12px;font-weight:600;cursor:pointer;">' + t('addWord') + '</button><button onclick="closeModal()" style="flex:1;background:#DDD;color:' + c.text + ';border:none;border-radius:8px;padding:12px;font-weight:600;cursor:pointer;">' + t('cancel') + '</button></div></div>';
+        document.body.appendChild(modal);
+      }
+
+      function addNewWord() {
+        var word = document.getElementById('new-word')?.value.trim();
+        var zh = document.getElementById('new-zh')?.value.trim();
+        if (!word || !zh) return;
+        var newWord = { id: 'custom-' + Date.now(), word: word, partOfSpeech: 'n.', zhMeaning: zh, englishDefinition: document.getElementById('new-en')?.value.trim() || '', exampleSentence: document.getElementById('new-sentence')?.value.trim() || '', exampleTranslation: '', difficulty: 'medium', tags: ['custom'] };
+        state.vocabulary = [...state.vocabulary, newWord];
+        state.progress[newWord.id] = { id: newWord.id, status: 'new', correctCount: 0, incorrectCount: 0, lastReviewed: null, isFavorite: false };
+        save();
+        closeModal();
+        render();
+      }
+
+      function closeModal() { document.getElementById('add-modal')?.remove(); }
+
+      function renderStats() {
+        const c = colors();
+        var accuracy = state.stats.totalQuizzes > 0 ? Math.round((state.stats.correctAnswers / state.stats.totalQuizzes) * 100) : 0;
+        var favoriteCount = Object.values(state.progress).filter(function(p) { return p.isFavorite; }).length;
+
+        var html = '<div style="padding:20px;"><h3 style="font-size:20px;font-weight:700;margin:0 0 20px;">📊 ' + t('yourProgress') + '</h3>';
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;">';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:28px;margin-bottom:4px;">📚</div><div style="font-size:28px;font-weight:700;color:' + c.blue + ';">' + state.stats.totalLearned + '</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('wordsLearned') + '</div></div>';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:28px;margin-bottom:4px;">🎯</div><div style="font-size:28px;font-weight:700;color:' + c.blue + ';">' + accuracy + '%</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('quizAccuracy') + '</div></div>';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:28px;margin-bottom:4px;">🔥</div><div style="font-size:28px;font-weight:700;color:' + c.blue + ';">' + state.stats.currentStreak + '</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('currentStreak') + '</div></div>';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><div style="font-size:28px;margin-bottom:4px;">❤️</div><div style="font-size:28px;font-weight:700;color:' + c.blue + ';">' + favoriteCount + '</div><div style="font-size:12px;color:' + c.textMuted + ';">' + t('favorites') + '</div></div>';
+        html += '</div>';
+        html += '<div style="background:' + c.card + ';border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><h4 style="margin:0 0 12px;color:' + c.text + ';">🏆 ' + t('achievements') + '</h4>';
+        if (state.stats.achievements.length > 0) {
+          state.stats.achievements.forEach(function(a) { html += '<span style="display:inline-block;background:' + c.honey + ';color:' + c.blue + ';padding:6px 12px;border-radius:20px;font-size:12px;margin:4px;">' + a + '</span>'; });
+        } else {
+          html += '<p style="color:' + c.textMuted + ';font-size:14px;margin:0;">' + t('earnBadges') + '</p>';
+        }
+        html += '</div><button id="reset-btn" style="width:100%;background:#F44336;color:white;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:600;cursor:pointer;">🗑️ ' + t('resetProgress') + '</button></div>';
+        return html;
+      }
+
+      function attachEvents() {
+        document.querySelectorAll('.nav-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var mode = btn.dataset.mode;
+            if (mode) { currentMode = mode; cardFlipped = false; render(); }
+          });
+        });
+        document.querySelectorAll('.action-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var mode = btn.dataset.mode;
+            if (mode) { currentMode = mode; render(); }
+          });
+        });
+        document.querySelectorAll('.quiz-option').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var idx = parseInt(btn.dataset.index || '0');
+            var selected = quizOptions[idx];
+            var isCorrect = selected.id === correctAnswer.id;
+            state = addQuizResult(state, { wordId: correctAnswer.id, correct: isCorrect, timestamp: new Date().toISOString() });
+            var quest = state.dailyQuests.find(function(q) { return q.type === 'quiz'; });
+            if (quest && isCorrect) state = updateDailyQuest(state, quest.id, quest.current + 1);
+            save();
+            var feedback = document.getElementById('quiz-feedback');
+            if (feedback) {
+              feedback.style.cssText = 'display:block;background:' + (isCorrect ? '#4CAF50' : '#F44336') + ';color:white;border-radius:12px;padding:16px;';
+              feedback.innerHTML = isCorrect ? '<span style="font-size:24px;">🎉</span><br>' + t('correct') : '<span style="font-size:24px;">❌</span><br>' + t('theAnswerWas') + ' <strong>' + correctAnswer.zhMeaning + '</strong>';
+              setTimeout(function() { render(); }, 1500);
+            }
+          });
+        });
+        document.querySelectorAll('.match-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() { handleMatch(btn.dataset.side, btn.dataset.id); });
+        });
+        var themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) themeBtn.addEventListener('click', function() { state = updateTheme(state, isDark() ? 'light' : 'dark'); save(); render(); });
+        var langBtn = document.getElementById('lang-toggle');
+        if (langBtn) langBtn.addEventListener('click', function() { state = updateLanguage(state, getLang() === 'en' ? 'zh' : 'en'); save(); render(); });
+        var searchInput = document.getElementById('word-search');
+        if (searchInput) searchInput.addEventListener('input', function(e) { searchQuery = e.target.value; render(); });
+        var typingInput = document.getElementById('typing-input');
+        if (typingInput) {
+          typingInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') checkTyping(); });
+          typingInput.focus();
+        }
+        var resetBtn = document.getElementById('reset-btn');
+        if (resetBtn) resetBtn.addEventListener('click', function() { if (confirm(t('resetConfirm'))) { resetProgress(); location.reload(); } });
+        var resetCardsBtn = document.getElementById('reset-cards');
+        if (resetCardsBtn) resetCardsBtn.addEventListener('click', function() { currentCardIndex = 0; cardFlipped = false; render(); });
+        var flashcard = document.getElementById('flashcard');
+        if (flashcard) flashcard.addEventListener('click', function() { flipCard(); });
+      }
+
+      window.flipCard = flipCard;
+      window.toggleCardFav = toggleCardFav;
+      window.knowWord = knowWord;
+      window.stillLearning = stillLearning;
+      window.prevCard = prevCard;
+      window.nextCard = nextCard;
+      window.checkTyping = checkTyping;
+      window.startMatch = startMatch;
+      window.filterTag = filterTag;
+      window.toggleWordFav = toggleWordFav;
+      window.showAddWord = showAddWord;
+      window.addNewWord = addNewWord;
+      window.closeModal = closeModal;
+      window.handleMatch = handleMatch;
+
+      if (typeof window !== 'undefined') init();
+    </script>
+
+    <style is:global>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+      button:active { transform: scale(0.97); }
+      input:focus { border-color: #F5C842 !important; outline: none; }
+    </style>
+  </body>
+</html>

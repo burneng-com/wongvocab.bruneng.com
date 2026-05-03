@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"git remote -v && git branch -a\",\"description\":\"Check git remote and branches\"}",
+  "error": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "timestamp": "2026-05-03T09:49:26.371Z",
+  "retry_count": 1
+}
